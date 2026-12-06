@@ -406,6 +406,21 @@ namespace SupportTriage
                 {
                     Console.WriteLine($"  {kv.Key,-8}: {kv.Value.ok}/{kv.Value.total} = {(double)kv.Value.ok / kv.Value.total:P1}");
                 }
+                // Вывод конкретных ошибок (только negative → other)
+                Console.WriteLine("\nНегативные тикеты, которые модель НЕ распознала:");
+                int shown = 0;
+                foreach (var item in supportTickets.Where(t => t.Sentiment == "negative"))
+                {
+                    var pred = predEngine.Predict(item);
+                    if (pred.PredictedSentiment != "negative")
+                    {
+                        shown++;
+                        var shortText = item.Text.Length > 80 ? item.Text.Substring(0, 80) + "..." : item.Text;
+                        Console.WriteLine($"  [{pred.PredictedSentiment,-8}] {shortText}");
+                        if (shown >= 15) break;  // первые 15, хватит для разбора
+                    }
+                }
+                Console.WriteLine($"Показано {shown} ошибок (negative → other)");
             }
             // ========== ЭКСПЕРИМЕНТ: ДОБАВЛЕНИЕ ДОМЕННЫХ ДАННЫХ В ОБУЧЕНИЕ ==========
             if (File.Exists("support_tickets_v2.csv"))
